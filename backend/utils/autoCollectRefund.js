@@ -57,3 +57,48 @@ export function applyAutoCollectRefundIfPoCancelledAndCardCharged(yard) {
 
   return { applied: true, refundToCollect };
 }
+
+function isCardNotCharged(paymentStatus) {
+  return String(paymentStatus || "").trim().toLowerCase() === "card not charged";
+}
+
+function hasRefundDetailValue(val) {
+  if (val == null) return false;
+  const s = String(val).trim();
+  if (!s) return false;
+  if (s === "Unticked" || s === "—") return false;
+  return true;
+}
+
+/** Collect-refund fields cleared when payment becomes Card not charged. */
+export const CARD_NOT_CHARGED_CLEAR_REFUND_FIELDS = [
+  "collectRefundCheckbox",
+  "refundStatus",
+  "refundToCollect",
+  "refundedAmount",
+  "refundedDate",
+  "refundReason",
+  "returnTrackingCust",
+];
+
+/**
+ * When payment is Card not charged, clear collect-refund details
+ * (reverse of auto Collect Refund on Card charged).
+ * @returns {{ cleared: boolean, clearedFields: string[] }}
+ */
+export function clearCollectRefundDetailsIfCardNotCharged(yard) {
+  if (!yard) return { cleared: false, clearedFields: [] };
+  if (!isCardNotCharged(yard.paymentStatus)) {
+    return { cleared: false, clearedFields: [] };
+  }
+
+  const clearedFields = [];
+  for (const key of CARD_NOT_CHARGED_CLEAR_REFUND_FIELDS) {
+    const oldVal = yard[key];
+    if (!hasRefundDetailValue(oldVal)) continue;
+    yard[key] = key.endsWith("Checkbox") ? "Unticked" : "";
+    clearedFields.push(`${key}: ${oldVal} → ${yard[key] || "—"}`);
+  }
+
+  return { cleared: clearedFields.length > 0, clearedFields };
+}

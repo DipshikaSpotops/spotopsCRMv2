@@ -3,16 +3,21 @@
  * Add new names here only — backend attendance + client UI both use this file.
  */
 export const ACTIVE_ATTENDANCE_USER_LIST = [
+  "Nik",
   "Tristan",
   "James",
   "Richard",
+  "Max",
   "Guru",
   "Suzanne",
+  "Tony",
   "Tyler",
   "Dipsikha",
+  "Alex",
   "Hannah",
   "Sunny",
   "Kevin",
+  "Mike",
   "Amy",
   "Jim",
   "Chris",
@@ -49,11 +54,6 @@ export const AUTHORIZATION_CODES_EXTRA_EMAILS = new Set([
 /** Emails allowed to open the Authorization Code page (in addition to Admin). */
 export const AUTHORIZATION_CODES_VIEWER_EMAILS = new Set([
   "50starsauto110@gmail.com",
-  "spotops.digital12@gmail.com",
-]);
-
-/** Skip Mark Present on login (still allowed to view Authorization Codes). */
-export const ATTENDANCE_BYPASS_EMAILS = new Set([
   "spotops.digital12@gmail.com",
 ]);
 
@@ -130,14 +130,13 @@ export function isOnAuthorizationCodesRoster({ firstName, email } = {}) {
 /** Client/server: use auth user payload when available (DB roster flag). */
 export function userRequiresAttendanceRoster(user) {
   if (!user) return false;
-  const email = String(user.email || "").trim().toLowerCase();
-  if (ATTENDANCE_BYPASS_EMAILS.has(email)) return false;
   if (String(user.role || "").trim() === "Admin") return false;
   if (isExcludedAttendanceName(user.firstName)) return false;
   if (isAttendancePresentRequiredName(user.firstName)) return true;
   if (isOnAttendanceRoster(user.firstName)) return true;
   if (user.onAttendanceRoster === false) return false;
   if (user.onAttendanceRoster === true) return true;
+  const email = String(user.email || "").trim().toLowerCase();
   if (AUTHORIZATION_CODES_EXTRA_EMAILS.has(email)) return true;
   if (user.onAttendanceRoster === undefined) return true;
   return false;

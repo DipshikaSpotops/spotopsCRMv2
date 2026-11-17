@@ -11,7 +11,10 @@ const requireAuthAllRoles = [requireAuth, allow("Admin", "Sales", "Support")];
 import { getDateRange } from "../utils/dateRange.js";
 import { canonicalOrderStatus } from "../utils/canonicalOrderStatus.js";
 import { isProtectedFromYardAutoStatus } from "../../shared/utils/orderStatusGuards.js";
-import { applyAutoCollectRefundIfPoCancelledAndCardCharged } from "../utils/autoCollectRefund.js";
+import {
+  applyAutoCollectRefundIfPoCancelledAndCardCharged,
+  clearCollectRefundDetailsIfCardNotCharged,
+} from "../utils/autoCollectRefund.js";
 import { getWhen } from "../../shared/utils/timeUtils.js";
 import { normalizeYardName } from "../../shared/utils/yardName.js";
 import { assertYardNotBlocked } from "../services/blockedYardService.js";
@@ -2669,6 +2672,21 @@ router.patch("/:orderNo/additionalInfo/:yardIndex/paymentStatus", async (req, re
           firstName,
           when,
           `Auto Collect Refund: PO cancelled + Card charged.${amtNote} Refund Collected set to No.`
+        )
+      );
+    }
+
+    /* Card not charged → clear collect-refund details that no longer apply */
+    const clearRefund = clearCollectRefundDetailsIfCardNotCharged(yard);
+    if (clearRefund.cleared) {
+      changes.push(...clearRefund.clearedFields);
+      if (!Array.isArray(yard.notes)) yard.notes = [];
+      pushUniqueNote(
+        yard.notes,
+        formatNote(
+          firstName,
+          when,
+          "Collect Refund details cleared because payment status is Card not charged."
         )
       );
     }
