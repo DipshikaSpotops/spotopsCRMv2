@@ -279,6 +279,10 @@ const calcActualGP = (orderLike) => {
     hasYards: additionalInfo.length > 0,
   });
 
+  const hasCardChargedYard = additionalInfo.some(
+    (yard) => String(yard?.paymentStatus || "").trim() === "Card charged"
+  );
+
   if (allYardsNotCharged) {
     // All yards not charged
     console.log("[ActualGP] Case 3a: All yards not charged", { status });
@@ -291,20 +295,16 @@ const calcActualGP = (orderLike) => {
       // Normal order with all yards not charged
       actualGP = 0;
     }
-  } else if (totalSum > 0) {
-    // At least one yard is "Card charged"
+  } else if (hasCardChargedYard) {
+    // At least one yard is "Card charged" (totalSum may be negative if refund > yard cost)
     console.log("[ActualGP] Case 3b: At least one Card charged yard", {
       status,
       totalSum,
     });
     if (isDispute) {
       actualGP = 0 - (totalSum + tax);
-    } else if (isRefunded || isCancelled) {
-      // Refunded/cancelled with at least one "Card charged" yard - include custRefundedAmount
-      const subtractRefund = spMinusTax - custRefundedAmount;
-      actualGP = subtractRefund - totalSum;
     } else {
-      // Normal order with at least one "Card charged" yard
+      // More yard refund than spend raises GP (negative totalSum is valid)
       const subtractRefund = spMinusTax - custRefundedAmount;
       actualGP = subtractRefund - totalSum;
     }

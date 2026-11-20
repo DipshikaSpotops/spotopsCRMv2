@@ -94,12 +94,17 @@ export function calcActualGP(orderLike) {
     const paymentStatus = (yard.paymentStatus || "").trim();
     return !paymentStatus || paymentStatus === "Card not charged";
   });
+  // Use charged-yard presence — not totalSum > 0 — so a refund larger than
+  // yard cost (negative totalSum) still increases Actual GP instead of flooring to 0.
+  const hasCardChargedYard = additionalInfo.some(
+    (yard) => String(yard?.paymentStatus || "").trim() === "Card charged"
+  );
 
   if (allYardsNotCharged) {
     if (isDispute) actualGP = 0 - tax;
     else if (isRefunded || isCancelled) actualGP = sp - custRefundedAmount - tax;
     else actualGP = 0;
-  } else if (totalSum > 0) {
+  } else if (hasCardChargedYard) {
     const subtractRefund = spMinusTax - custRefundedAmount;
     if (isDispute) actualGP = 0 - (totalSum + tax);
     else actualGP = subtractRefund - totalSum;
