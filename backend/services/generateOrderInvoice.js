@@ -62,13 +62,24 @@ function esc(s) {
     .replace(/"/g, "&quot;");
 }
 
-function customerDisplayName(order) {
+function personName(order) {
   return (
     String(order.customerName || "").trim() ||
     `${order.fName || ""} ${order.lName || ""}`.trim() ||
+    ""
+  );
+}
+
+function customerDisplayName(order) {
+  return (
+    personName(order) ||
     String(order.bName || order.businessName || "").trim() ||
     ""
   );
+}
+
+function businessDisplayName(order) {
+  return String(order.bName || order.businessName || "").trim();
 }
 
 function formatWarranty(order) {
@@ -97,9 +108,11 @@ function shipAddressBlock(order) {
 }
 
 function billAddressBlock(order) {
-  const name = order.bName || order.businessName || customerDisplayName(order);
+  const customer = personName(order);
+  const business = businessDisplayName(order);
   const lines = [
-    name,
+    customer,
+    business && business !== customer ? business : !customer ? business : "",
     order.bAddressStreet,
     [order.bAddressCity, order.bAddressState, order.bAddressZip].filter(Boolean).join(", "),
     order.bAddressAcountry,
@@ -462,7 +475,9 @@ function buildInvoiceHtml(order, brand, plainCard, { includeAuthPage = true } = 
     customerDisplayName(order);
 
   const phoneLine = [order.phone, order.altPhone].filter(Boolean).join(" / ");
-  const billName = order.bName || order.businessName || customerDisplayName(order);
+  const billCustomer = personName(order);
+  const billBusiness = businessDisplayName(order);
+  const billName = billCustomer || billBusiness || customerDisplayName(order);
   const warranty = formatWarranty(order);
   const partNo = order.partNo || "NA";
 
@@ -483,8 +498,10 @@ function buildInvoiceHtml(order, brand, plainCard, { includeAuthPage = true } = 
   const billCityLine = [order.bAddressCity, order.bAddressState, order.bAddressZip]
     .filter(Boolean)
     .join(", ");
+  // Bill To: customer name first, then business name (same pattern as Ship To).
   const billLines = [
-    billName,
+    billCustomer,
+    billBusiness && billBusiness !== billCustomer ? billBusiness : !billCustomer ? billBusiness : "",
     order.email,
     phoneLine,
     order.bAddressStreet,
@@ -493,9 +510,10 @@ function buildInvoiceHtml(order, brand, plainCard, { includeAuthPage = true } = 
   ].filter((line) => String(line || "").trim());
   const billColInner = billLines.map((line) => `<div>${esc(line)}</div>`).join("");
 
-  const businessLine = order.businessName
-    ? `${esc(billName)} / ${esc(order.businessName)}`
-    : esc(billName);
+  const businessLine =
+    billCustomer && billBusiness && billCustomer !== billBusiness
+      ? `${esc(billCustomer)} / ${esc(billBusiness)}`
+      : esc(billName);
 
   return `<!DOCTYPE html>
 <html>

@@ -70,6 +70,7 @@ const REQUIRED_FIELD_LABELS = {
   costP: "Est. Yard Price",
   shippingFee: "Est. Shipping",
   salesOrigin: "Sale Origin",
+  notes: "Order Notes",
 };
 import API from "../api";
 
@@ -1251,7 +1252,8 @@ export default function AddOrder() {
               <Input 
                 placeholder="Order Notes" 
                 value={formData.notes}
-                onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
+                onChange={(e) => handleFieldChange("notes", e.target.value)}
+                error={fieldErrors.has("notes")}
               />
 
               <Checkbox
