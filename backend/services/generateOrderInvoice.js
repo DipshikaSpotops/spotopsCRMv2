@@ -317,27 +317,28 @@ function sharedStyles() {
   .invoice-page .top { margin-bottom: 10px; }
   .invoice-page .invoice-title .meta { margin-top: 8px; font-size: 12px; }
   .invoice-page .invoice-title .meta div { margin-bottom: 3px; }
-  .invoice-page .cols { margin-bottom: 10px; }
-  .invoice-page .cols .col { padding: 10px 12px; font-size: 12px; line-height: 1.55; }
-  .invoice-page .cols .label { font-size: 13px; margin-bottom: 6px; padding-bottom: 4px; }
+  .invoice-page .cols { margin-bottom: 8px; }
+  .invoice-page .cols .col { padding: 8px 10px; font-size: 11.5px; line-height: 1.45; }
+  .invoice-page .cols .label { font-size: 12px; margin-bottom: 4px; padding-bottom: 3px; }
   .invoice-page table.parts th,
-  .invoice-page table.parts td { padding: 9px 10px; }
-  .invoice-page table.parts th { font-size: 12px; }
-  .invoice-page table.parts .amt { font-size: 13px; }
-  .invoice-page .part-lines div { margin-bottom: 3px; }
-  .invoice-page .mid-row { gap: 12px; margin-top: 10px; }
-  .invoice-page .remarks { padding: 10px 12px; font-size: 11px; line-height: 1.5; }
-  .invoice-page .remarks .title { margin-bottom: 6px; font-size: 12px; }
-  .invoice-page .remarks div { margin-bottom: 4px; }
-  .invoice-page .totals td { padding: 8px 10px; font-size: 12px; }
-  .invoice-page .terms { margin-top: 4px; font-size: 9px; line-height: 1.42; }
-  .invoice-page .terms h3 { font-size: 11px; margin-bottom: 4px; }
-  .invoice-page .terms p { margin: 0 0 4px; }
+  .invoice-page table.parts td { padding: 7px 9px; }
+  .invoice-page table.parts th { font-size: 11.5px; }
+  .invoice-page table.parts .amt { font-size: 12px; }
+  .invoice-page .part-lines div { margin-bottom: 2px; }
+  .invoice-page .mid-row { gap: 10px; margin-top: 8px; }
+  .invoice-page .remarks { padding: 8px 10px; font-size: 10.5px; line-height: 1.4; }
+  .invoice-page .remarks .title { margin-bottom: 4px; font-size: 11.5px; }
+  .invoice-page .remarks div { margin-bottom: 3px; }
+  .invoice-page .totals td { padding: 6px 8px; font-size: 11.5px; }
+  /* Keep terms compact so Warranty is not clipped by page overflow:hidden */
+  .invoice-page .terms { margin-top: 6px; font-size: 8.2px; line-height: 1.35; }
+  .invoice-page .terms h3 { font-size: 10px; margin-bottom: 3px; }
+  .invoice-page .terms p { margin: 0 0 3px; }
   .invoice-page .terms p:last-child { margin-bottom: 0; }
-  .invoice-page .sig-row { margin-top: 18px; }
-  .invoice-page .sig-line { margin-top: 28px; font-size: 11px; padding-top: 4px; }
-  .invoice-page .footer { margin-top: 10px; font-size: 10px; line-height: 1.5; }
-  .invoice-page .page-bottom { padding-top: 8px; }
+  .invoice-page .sig-row { margin-top: 10px; }
+  .invoice-page .sig-line { margin-top: 18px; font-size: 10.5px; padding-top: 3px; }
+  .invoice-page .footer { margin-top: 8px; font-size: 9.5px; line-height: 1.4; }
+  .invoice-page .page-bottom { padding-top: 6px; }
   .auth-head { text-align: center; margin-bottom: 10px; }
   .auth-head .brand-name { font-size: 15px; margin-bottom: 2px; }
   .auth-head h1 {
@@ -405,7 +406,6 @@ function fiftyStarsTermsHtml() {
       <p><b>Incorrect or Faulty Parts:</b> If we send an incorrect or confirmed faulty part, we will work with you on a suitable replacement, with applicable shipping costs covered by 50 Stars Auto Parts for approved cases.</p>
       <p><b>Warranty:</b> Used engines, transmissions, and other major components may be covered for up to 5 years or 100,000 miles, whichever comes first, subject to the specific warranty terms.</p>
       <p><i>(We appreciate your business and strive to make every return, replacement, and warranty process as smooth as possible.)</i></p>
-      <p>Please visit our website at <a href="http://www.50starsautoparts.com" style="color: #04356d; text-decoration: underline;">www.50starsautoparts.com</a> to review our Terms &amp; Conditions, Privacy Policy, <a href="https://50starsautoparts.com/refund_returns/" style="color: #04356d; text-decoration: underline;">Return &amp; Refund Policy</a>, and Warranty Policy.</p>
     </div>`;
 }
 
@@ -418,7 +418,6 @@ function prolaneTermsHtml() {
       <p><b>Incorrect or Faulty Parts:</b> If we send an incorrect or confirmed faulty part, we will work with you on a suitable replacement, with applicable shipping costs covered by Prolane Auto Parts for approved cases.</p>
       <p><b>Warranty:</b> Used engines, transmissions, and other major components may be covered for up to 5 years or 100,000 miles, whichever comes first, subject to the specific warranty terms.</p>
       <p><i>(We appreciate your business and strive to make every return, replacement, and warranty process as smooth as possible.)</i></p>
-      <p>Please visit our website at <a href="https://www.prolaneautoparts.com" style="color: #04356d; text-decoration: underline;">www.prolaneautoparts.com</a> to review our Terms &amp; Conditions, Privacy Policy, <a href="https://prolaneautoparts.com/refund-and-returns/" style="color: #04356d; text-decoration: underline;">Return &amp; Refund Policy</a>, and Warranty Policy.</p>
     </div>`;
 }
 
