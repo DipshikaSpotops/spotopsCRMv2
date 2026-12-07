@@ -48,6 +48,8 @@ export function isEscalatedYard(yard, opts = {}) {
     const line = String(raw || "");
     if (!yardRe.test(line)) continue;
     if (/status updated to\s+escalation/i.test(line)) return true;
+    // Require an explicit escalation/details line — plain "details updated"
+    // (e.g. tracking-only edits) must not count as escalated.
     if (/escalation\/details updated/i.test(line)) return true;
   }
 

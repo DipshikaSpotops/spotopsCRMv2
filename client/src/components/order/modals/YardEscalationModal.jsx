@@ -11,6 +11,9 @@ const ESC_CAUSES = [
   "Other",
 ];
 
+/** Known dropdown values (excludes free-text "Other"). */
+const KNOWN_ESC_CAUSES = ESC_CAUSES.filter((c) => c !== "Other");
+
 const SHIPPING_METHODS = ["Customer shipping", "Own shipping", "Yard shipping"];
 const SHIPPING_STATUS = ["Ready to ship", "In Transit", "Delivered"];
 const SHIPPERS = [
@@ -117,6 +120,8 @@ export default function YardEscalationModal({
   onSaved,
 }) {
   const [state, setState] = useState(initialState);
+  /** Free-text when Escalation Reason dropdown is "Other". */
+  const [escOtherText, setEscOtherText] = useState("");
   const [saving, setSaving] = useState(false);
   const [sendingEmail, setSendingEmail] = useState(false);
   const [actionLoading, setActionLoading] = useState(false);
@@ -176,9 +181,18 @@ export default function YardEscalationModal({
 
   useEffect(() => {
     if (!open) return;
+    const savedCause = toStr(yard?.escalationCause).trim();
+    const causeIsKnown = KNOWN_ESC_CAUSES.includes(savedCause);
+    // Custom / legacy free-text reasons must map to Other — otherwise the
+    // <select> value matches nothing, looks blank, and agents re-pick Incorrect
+    // while only updating a tracking number (overwriting the real reason).
     const next = {
       escalationProcess: toStr(yard?.escalationProcess) || "",
-      escalationCause: toStr(yard?.escalationCause) || "",
+      escalationCause: !savedCause
+        ? ""
+        : causeIsKnown
+          ? savedCause
+          : "Other",
       custReason: toStr(yard?.custReason) || "",
       customerShippingMethodReplacement: toStr(
         yard?.customerShippingMethodReplacement
@@ -229,6 +243,7 @@ export default function YardEscalationModal({
     if (savedReturnShipper && !SHIPPERS.includes(savedReturnShipper)) {
       next.customerShipperReturn = "Others";
     }
+    setEscOtherText(savedCause && !causeIsKnown ? savedCause : "");
     setState(next);
     const inferred = inferFollowUpFlags(yard, order);
     setFollowUpNone(inferred.none);
@@ -398,11 +413,32 @@ useEffect(() => {
     const collectRefundChanged =
       canFollowUp && followUpCollectRefund !== initialFollowUpCollectRefund;
 
+    const resolvedCause =
+      state.escalationCause === "Other"
+        ? toStr(escOtherText).trim()
+        : toStr(state.escalationCause).trim();
+
+    // Already escalated earlier (cause/process/tick present) — later tracking-only
+    // edits must not yank yard/order back to Escalation if ops already moved on.
+    const priorCause = toStr(yard?.escalationCause).trim();
+    const priorProcess = toStr(yard?.escalationProcess).trim();
+    const priorTick = toStr(yard?.escTicked).trim().toLowerCase();
+    const alreadyEscalatedBefore =
+      Boolean(priorCause) ||
+      Boolean(priorProcess) ||
+      priorTick === "yes" ||
+      priorTick === "true";
+    const yardStatusNow = toStr(yard?.status).trim();
+    const yardAlreadyEscalation = yardStatusNow === "Escalation";
+
     const payload = {
       escalationProcess: state.escalationProcess,
-      escalationCause: state.escalationCause,
+      escalationCause: resolvedCause,
       escTicked: "Yes",
-      status: yard?.status === "Escalation" ? yard.status : "Escalation",
+      status:
+        yardAlreadyEscalation || !alreadyEscalatedBefore
+          ? "Escalation"
+          : yardStatusNow || "Escalation",
       escalationDate: yard?.escalationDate || isoNow,
     };
 
@@ -423,8 +459,11 @@ useEffect(() => {
         );
       } else if (
         order?.orderStatus !== "Escalation" &&
-        order?.orderStatus !== "Relocates"
+        order?.orderStatus !== "Relocates" &&
+        !alreadyEscalatedBefore
       ) {
+        // First escalation entry only — do not pull order back when only
+        // updating tracking / escalation details after status moved on.
         payload.orderStatus = "Escalation";
       } else if (canFollowUp && followUpRelocates) {
         // Keep Relocates if still selected and unchanged
@@ -577,6 +616,14 @@ useEffect(() => {
     if (!state.escalationCause) {
       setToastPersistent(true);
       setToast("Escalation reason is required.");
+      return null;
+    }
+    if (
+      state.escalationCause === "Other" &&
+      !toStr(escOtherText).trim()
+    ) {
+      setToastPersistent(true);
+      setToast("Enter the other escalation reason before saving.");
       return null;
     }
 
@@ -1407,7 +1454,11 @@ useEffect(() => {
               <label className="block text-sm text-white/80">Escalation Reason</label>
               <select
                 value={state.escalationCause}
-                onChange={handleChange("escalationCause")}
+                onChange={(e) => {
+                  const v = e.target.value;
+                  handleChange("escalationCause")(e);
+                  if (v !== "Other") setEscOtherText("");
+                }}
                 className="mt-1 w-full rounded-lg border border-white/30 bg-[#2b2d68] px-3 py-2 text-sm outline-none transition hover:bg-[#090c6c] dark:bg-[#2b2d68] dark:hover:bg-[#090c6c] dark:text-white"
               >
                 <option value="">Choose cause</option>
@@ -1417,6 +1468,15 @@ useEffect(() => {
                   </option>
                 ))}
               </select>
+              {state.escalationCause === "Other" && (
+                <input
+                  type="text"
+                  value={escOtherText}
+                  onChange={(e) => setEscOtherText(e.target.value)}
+                  placeholder="Type escalation reason"
+                  className="mt-2 w-full rounded-lg border border-white/30 bg-[#2b2d68] px-3 py-2 text-sm outline-none transition hover:bg-[#090c6c] dark:bg-[#2b2d68] dark:hover:bg-[#090c6c] dark:text-white"
+                />
+              )}
             </div>
           </div>
 

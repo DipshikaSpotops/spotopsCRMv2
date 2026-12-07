@@ -2034,10 +2034,34 @@ router.put(
         publish(req, orderNo, { type: "YARD_NOTE_ADDED", yardIndex: idx1 });
       }
 
-      // Top-level orderHistory (timeline / reports) — escalation edits often don't change yard `status`,
-      // so previously nothing was appended here even though details saved.
+      // Top-level orderHistory (timeline / reports).
+      // Only call it "escalation/details" when the edit is actually escalation-related —
+      // plain tracking / label field updates were incorrectly logged as escalation and
+      // made yards look escalated (isEscalatedYard history match).
+      const escalationFieldTouched = nonStatusChanges.some(
+        (f) =>
+          f === "escalationCause" ||
+          f === "escalationProcess" ||
+          f === "escalationDate" ||
+          f === "escTicked" ||
+          f === "custReason" ||
+          f.startsWith("customer") ||
+          f.startsWith("cust") ||
+          f.startsWith("yardShipping") ||
+          f.startsWith("yardShipper") ||
+          f.startsWith("yardTracking") ||
+          f.startsWith("yardOwn") ||
+          f.startsWith("return") ||
+          f.startsWith("esc")
+      );
+      const yardIsEscalation =
+        String(newStatus || "").trim().toLowerCase() === "escalation";
+      const historyLabel =
+        escalationFieldTouched || yardIsEscalation
+          ? "escalation/details updated"
+          : "details updated";
       order.orderHistory.push(
-        `Yard ${idx1} escalation/details updated by ${firstName} on ${when} (${nonStatusChanges.length} field(s))`
+        `Yard ${idx1} ${historyLabel} by ${firstName} on ${when} (${nonStatusChanges.length} field(s))`
       );
     }
 

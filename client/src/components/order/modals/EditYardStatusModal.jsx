@@ -239,9 +239,6 @@ export default function EditYardStatusModal({
         return;
       }
 
-      const prevEsc = String(yard?.escTicked ?? "").trim().toLowerCase();
-      const alreadyEscalated = prevEsc === "yes" || prevEsc === "true";
-
       const body = {
         status,
         escalationCause: showEsc ? chosenEscalation : undefined,
@@ -282,7 +279,9 @@ export default function EditYardStatusModal({
         body.poCancelCategory = poCancelCategory || "other";
       }
 
-      if (status === "Escalation" || alreadyEscalated) {
+      // Only stamp escTicked when saving Escalation — do not re-assert it on
+      // Label created / Part shipped (tracking) saves after a prior escalation.
+      if (status === "Escalation") {
         body.escTicked = "Yes";
       }
 
