@@ -765,6 +765,12 @@ export default function EditOrder() {
       .filter(([key]) => {
         const value = formData[key];
         if (typeof value === "boolean") return false;
+        if (key === "notes") {
+          if (Array.isArray(value)) {
+            return value.map((n) => String(n ?? "").trim()).filter(Boolean).length === 0;
+          }
+          return String(value ?? "").trim() === "";
+        }
         return String(value ?? "").trim() === "";
       })
       .map(([key]) => key);
@@ -1481,7 +1487,7 @@ export default function EditOrder() {
                 </>
               )}
               <Input
-                placeholder="Order Notes"
+                placeholder="Order Notes (required)"
                 value={formData.notes}
                 onChange={(e) => {
                   setFormData({ ...formData, notes: e.target.value });

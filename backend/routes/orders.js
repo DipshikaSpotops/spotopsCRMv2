@@ -95,6 +95,20 @@ function normalizeSalesOriginValue(...values) {
   return "";
 }
 
+/** Order Notes is required — never persist "" / [""] from Mongoose string→array casting. */
+function normalizeOrderNotes(notes) {
+  if (Array.isArray(notes)) {
+    return notes.map((n) => String(n ?? "").trim()).filter(Boolean);
+  }
+  if (notes == null) return [];
+  const raw = String(notes).trim();
+  if (!raw) return [];
+  return raw
+    .split(/\n/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
 function normalizeIncomingOrderPayload(body) {
   const payload = { ...(body || {}) };
   const salesOrigin = normalizeSalesOriginValue(payload.salesOrigin, payload.leadOrigin);
@@ -105,6 +119,10 @@ function normalizeIncomingOrderPayload(body) {
   ) {
     payload.salesOrigin = salesOrigin;
     payload.leadOrigin = salesOrigin;
+  }
+
+  if (Object.prototype.hasOwnProperty.call(payload, "notes")) {
+    payload.notes = normalizeOrderNotes(payload.notes);
   }
 
   return payload;
@@ -739,6 +757,14 @@ router.post("/orders", async (req, res) => {
     const { _expectedBrand, expectedBrand, ...rawOrderBody } = req.body || {};
     const orderBody = normalizeIncomingOrderPayload(rawOrderBody);
 
+    if (!normalizeOrderNotes(orderBody.notes).length) {
+      return res.status(400).json({
+        message: "Order Notes is required.",
+        code: "ORDER_NOTES_REQUIRED",
+      });
+    }
+    orderBody.notes = normalizeOrderNotes(orderBody.notes);
+
     const orderNoStr = String(orderBody.orderNo || "").trim();
     const inferredFromOrderNo = inferBrandFromOrderNo(orderNoStr);
     if (inferredFromOrderNo && inferredFromOrderNo !== req.brand) {
@@ -1204,6 +1230,15 @@ router.put("/:orderNo", async (req, res) => {
     }
 
     const normalizedBody = normalizeIncomingOrderPayload(req.body);
+    if (Object.prototype.hasOwnProperty.call(normalizedBody, "notes")) {
+      if (!normalizeOrderNotes(normalizedBody.notes).length) {
+        return res.status(400).json({
+          message: "Order Notes is required.",
+          code: "ORDER_NOTES_REQUIRED",
+        });
+      }
+      normalizedBody.notes = normalizeOrderNotes(normalizedBody.notes);
+    }
     let safeBody;
     try {
       safeBody = prepareOrderBodyWithCardSecrets(order, normalizedBody);

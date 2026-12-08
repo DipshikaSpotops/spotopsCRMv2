@@ -609,6 +609,13 @@ export default function AddOrder() {
       .filter(([key]) => {
         const value = formData[key];
         if (typeof value === "boolean") return false;
+        // notes may be string or array; treat [""] / whitespace as empty
+        if (key === "notes") {
+          if (Array.isArray(value)) {
+            return value.map((n) => String(n ?? "").trim()).filter(Boolean).length === 0;
+          }
+          return String(value ?? "").trim() === "";
+        }
         return String(value ?? "").trim() === "";
       })
       .map(([key]) => key);
@@ -726,6 +733,11 @@ export default function AddOrder() {
       const chargedNum = parseFloat(formData.chargedAmount) || soldPNum;
       const orderStatus = chargedNum === soldPNum ? "Placed" : "Partially charged order";
 
+      const notesArray = String(formData.notes ?? "")
+        .split("\n")
+        .map((n) => n.trim())
+        .filter(Boolean);
+
       const payload = {
         ...formData,
         bName: formData.businessName || formData.bName,
@@ -735,6 +747,7 @@ export default function AddOrder() {
         programmingCostQuoted: formData.programmingRequired
           ? formData.programmingCost
           : "",
+        notes: notesArray,
         chargedAmount: chargedNum,
         orderStatus: orderStatus,
         attention: formData.sAttention || formData.attention || "", // Map sAttention to attention
@@ -1250,7 +1263,7 @@ export default function AddOrder() {
                 error={fieldErrors.has("salesOrigin")}
               />
               <Input 
-                placeholder="Order Notes" 
+                placeholder="Order Notes (required)" 
                 value={formData.notes}
                 onChange={(e) => handleFieldChange("notes", e.target.value)}
                 error={fieldErrors.has("notes")}
