@@ -29,6 +29,7 @@ const AGENT_BRAND_MAPPING = {
   "Michael": "Charlie",
   "Dipsikha": "Dipsikha", // Same for both brands
   "James": "Justin",
+  "Tristan": "Jonathan",
 };
 
 // Utility: build date range from query

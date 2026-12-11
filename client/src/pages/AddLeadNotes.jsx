@@ -17,6 +17,7 @@ const AGENT_BRAND_MAPPING = {
   Dipsikha: "Dipsikha", // Same for both brands
   Dipshika: "Dipsikha", // Handle alternate spelling for safety
   James: "Justin",
+  Tristan: "Jonathan",
 };
 
 const LEAD_STATUS_OPTIONS = [

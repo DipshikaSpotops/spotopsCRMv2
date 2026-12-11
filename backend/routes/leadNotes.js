@@ -21,6 +21,7 @@ const AGENT_BRAND_MAPPING = {
   "Michael": "Charlie",
   "Dipsikha": "Dipsikha", // Same for both brands
   "James": "Justin",
+  "Tristan": "Jonathan",
 };
 
 // Create a new lead note for the logged-in Sales/Admin user

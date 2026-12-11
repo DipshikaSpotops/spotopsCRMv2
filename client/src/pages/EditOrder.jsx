@@ -207,6 +207,7 @@ export default function EditOrder() {
         "Michael": "Charlie",
         "Dipsikha": "Dipsikha", // Same for both brands
         "James": "Justin",
+        "Tristan": "Jonathan",
       };
       
       // Fetch agents from both brands using custom headers

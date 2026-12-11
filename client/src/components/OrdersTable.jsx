@@ -54,6 +54,7 @@ const AGENT_BRAND_MAPPING = {
   "Michael": "Charlie",
   "Dipsikha": "Dipsikha", // Same for both brands
   "James": "Justin",
+  "Tristan": "Jonathan",
 };
 
 /** Monthly Orders page only — API intentionally returns all orders. */

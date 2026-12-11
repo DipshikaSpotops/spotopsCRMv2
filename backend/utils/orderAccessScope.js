@@ -8,6 +8,7 @@ export const AGENT_BRAND_MAPPING = {
   Michael: "Charlie",
   Dipsikha: "Dipsikha",
   James: "Justin",
+  Tristan: "Jonathan",
 };
 
 function escapeRegex(value = "") {

@@ -11,6 +11,7 @@ const AGENT_BRAND_MAPPING = {
   "Michael": "Charlie",
   "Dipsikha": "Dipsikha", // Same for both brands
   "James": "Justin",
+  "Tristan": "Jonathan",
 };
 
 const KNOWN_CARD_TYPES = ["Visa", "Mastercard", "Amex", "Discover"];

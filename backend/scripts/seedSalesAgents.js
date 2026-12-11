@@ -40,6 +40,7 @@ const agentsPROLANE = [
   { firstName: "Steve", fullName: "Steve Burnette" },
   { firstName: "Victor", fullName: "Victor Collins" },
   { firstName: "Dipsikha", fullName: "Dipsikha Pradhan" },
+  { firstName: "Jonathan", fullName: "Jonathan Whitmore" },
 ];
 
 async function seedSalesAgents() {

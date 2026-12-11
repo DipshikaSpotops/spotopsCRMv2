@@ -17,6 +17,7 @@ const AGENT_BRAND_MAPPING = {
   Michael: "Charlie",
   Dipsikha: "Dipsikha",
   James: "Justin",
+  Tristan: "Jonathan",
 };
 
 const PROLANE_TO_CANONICAL = Object.fromEntries(
